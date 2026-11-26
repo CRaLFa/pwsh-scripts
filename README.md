@@ -1,3 +1,3 @@
 # pwsh-scripts
 
-Scripts for Windows PowerShell
+PowerShell profile and utility scripts for Windows
