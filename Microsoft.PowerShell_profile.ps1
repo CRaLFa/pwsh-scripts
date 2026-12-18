@@ -1,11 +1,13 @@
-﻿function prompt {
-	$role = if (Get-IsAdministrator) { 'Admin' } else { 'User' }
-	'[{0}] {1} > ' -f $role, ((Get-Location).Path -split '::')[-1]
-}
-
-function Get-IsAdministrator {
+﻿function Get-IsAdministrator {
 	$principal = [Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdentity]::GetCurrent()
 	$principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+}
+
+# セッションの途中で権限は変わらないので、管理者かどうかは読み込む時に 1 回だけ調べる。
+$PromptRole = if (Get-IsAdministrator) { 'Admin' } else { 'User' }
+
+function prompt {
+	'[{0}] {1} > ' -f $PromptRole, ((Get-Location).Path -split '::')[-1]
 }
 
 function Edit-Hosts {
@@ -16,7 +18,7 @@ function Edit-Hosts {
 }
 
 function Get-EnvironmentVariables {
-	[Environment]::GetEnvironmentVariables().GetEnumerator() | Sort-Object -Property Key
+	Get-ChildItem -Path env: | Sort-Object -Property Name
 }
 
 function Edit-EnvironmentVariables {
