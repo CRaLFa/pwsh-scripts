@@ -46,14 +46,6 @@ Set-Alias find Find-File
 
 . (Join-Path $PSScriptRoot SendKey.ps1)
 
-Set-PSReadLineKeyHandler -Chord Alt+b -Function BackwardWord
-Set-PSReadLineKeyHandler -Chord Alt+d -Function KillWord
-Set-PSReadLineKeyHandler -Chord Alt+f -Function ForwardWord
-Set-PSReadLineKeyHandler -Chord Ctrl+a -Function BeginningOfLine
-Set-PSReadLineKeyHandler -Chord Ctrl+d -Function DeleteCharOrExit
-Set-PSReadLineKeyHandler -Chord Ctrl+e -Function EndOfLine
-Set-PSReadLineKeyHandler -Chord Ctrl+k -Function KillLine
-Set-PSReadLineKeyHandler -Chord Ctrl+u -Function BackwardKillLine
-Set-PSReadLineKeyHandler -Chord Ctrl+w -Function BackwardKillWord
+Set-PSReadLineOption -EditMode Emacs
 Set-PSReadLineKeyHandler -Chord Ctrl+Insert -Function Copy
-Set-PSReadLineKeyHandler -Chord Tab -Function Complete
+Set-PSReadLineKeyHandler -Chord Shift+Insert -Function Paste
