@@ -17,9 +17,39 @@ param(
 	[double] $Delay
 )
 
-Add-Type -AssemblyName System.Windows.Forms
+function Send-Key {
+	<#
+	.SYNOPSIS
+	指定したキーを SendInput で順に押して離す。
 
-Add-Type -MemberDefinition @'
+	.PARAMETER Keys
+	送るキー。
+	System.Windows.Forms.Keys の名前 (Enter、F5、Left など) か仮想キーコードの数値で書き、1 文字の英数字はその文字のキーになる。
+	Ctrl+C のように + でつなぐと、まとめて押してから逆の順に離す。
+
+	.PARAMETER Delay
+	送り始めるまでの秒数で、この間に送り先のウィンドウへフォーカスを移す。
+	既定値は 3 秒。
+
+	.EXAMPLE
+	Send-Key H,E,L,L,O,Enter
+
+	.EXAMPLE
+	Send-Key -Delay 1 Ctrl+A,Ctrl+C
+	#>
+	param(
+		[Parameter(Mandatory)]
+		[string[]] $Keys,
+		[double] $Delay = 3
+	)
+
+	$ErrorActionPreference = 'Stop'
+
+	# C# のコンパイルに 1 秒近くかかり、プロファイルの読み込みが遅くなるので、初めて呼ばれた時に型を定義する。
+	if (-not ('SendKey' -as [type])) {
+		Add-Type -AssemblyName System.Windows.Forms
+
+		Add-Type -MemberDefinition @'
 const uint INPUT_KEYBOARD = 1;
 const uint KEYEVENTF_EXTENDEDKEY = 0x0001;
 const uint KEYEVENTF_KEYUP = 0x0002;
@@ -70,34 +100,8 @@ public static void Press(ushort[] vKeys)
 		throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
 }
 '@ -Name SendKey -Namespace '' -IgnoreWarnings
+	}
 
-function Send-Key {
-	<#
-	.SYNOPSIS
-	指定したキーを SendInput で順に押して離す。
-
-	.PARAMETER Keys
-	送るキー。
-	System.Windows.Forms.Keys の名前 (Enter、F5、Left など) か仮想キーコードの数値で書き、1 文字の英数字はその文字のキーになる。
-	Ctrl+C のように + でつなぐと、まとめて押してから逆の順に離す。
-
-	.PARAMETER Delay
-	送り始めるまでの秒数で、この間に送り先のウィンドウへフォーカスを移す。
-	既定値は 3 秒。
-
-	.EXAMPLE
-	Send-Key H,E,L,L,O,Enter
-
-	.EXAMPLE
-	Send-Key -Delay 1 Ctrl+A,Ctrl+C
-	#>
-	param(
-		[Parameter(Mandatory)]
-		[string[]] $Keys,
-		[double] $Delay = 3
-	)
-
-	$ErrorActionPreference = 'Stop'
 	$alias = @{ Ctrl = 'ControlKey'; Shift = 'ShiftKey'; Alt = 'Menu'; Win = 'LWin' }
 
 	# 送る前に全てのキー名を変換し、名前の誤りで途中まで送ってしまうことを防ぐ。
