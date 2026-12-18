@@ -1,9 +1,5 @@
 function prompt {
-	if (Get-IsAdministrator) {
-		$role = 'Admin'
-	} else {
-		$role = 'User'
-	}
+	$role = if (Get-IsAdministrator) { 'Admin' } else { 'User' }
 	'[{0}] {1} > ' -f $role, ((Get-Location).Path -split '::')[-1]
 }
 
@@ -31,17 +27,17 @@ function Edit-EnvironmentVariables {
 }
 
 function Find-File ($path, $name, [int] $maxdepth, [switch] $gui) {
+	$params = @{ Path = $path; Filter = $name }
 	if ($maxdepth -gt 0) {
-		$cmdline = "Get-ChildItem -Path '${path}' -Depth ${maxdepth} -Filter '${name}'"
+		$params.Depth = $maxdepth
 	} else {
-		$cmdline = "Get-ChildItem -Path '${path}' -Recurse -Filter '${name}'"
+		$params.Recurse = $true
 	}
 	if ($gui) {
-		$cmdline += ' | Select-Object -Property FullName | Out-GridView'
+		Get-ChildItem @params | Select-Object -Property FullName | Out-GridView
 	} else {
-		$cmdline += ' | ForEach-Object { $_.FullName }'
+		Get-ChildItem @params | ForEach-Object { $_.FullName }
 	}
-	Invoke-Expression -Command "$cmdline"
 }
 
 Set-Alias hosts Edit-Hosts
@@ -50,14 +46,14 @@ Set-Alias find Find-File
 
 . (Join-Path $PSScriptRoot SendKey.ps1)
 
-Set-PSReadlineKeyHandler -Chord Alt+b -Function BackwardWord
-Set-PSReadlineKeyHandler -Chord Alt+d -Function KillWord
-Set-PSReadlineKeyHandler -Chord Alt+f -Function ForwardWord
-Set-PSReadlineKeyHandler -Chord Ctrl+a -Function BeginningOfLine
-Set-PSReadlineKeyHandler -Chord Ctrl+d -Function DeleteCharOrExit
-Set-PSReadlineKeyHandler -Chord Ctrl+e -Function EndOfLine
-Set-PSReadlineKeyHandler -Chord Ctrl+k -Function KillLine
-Set-PSReadlineKeyHandler -Chord Ctrl+u -Function BackwardKillLine
-Set-PSReadlineKeyHandler -Chord Ctrl+w -Function BackwardKillWord
-Set-PSReadlineKeyHandler -Chord Ctrl+Insert -Function Copy
+Set-PSReadLineKeyHandler -Chord Alt+b -Function BackwardWord
+Set-PSReadLineKeyHandler -Chord Alt+d -Function KillWord
+Set-PSReadLineKeyHandler -Chord Alt+f -Function ForwardWord
+Set-PSReadLineKeyHandler -Chord Ctrl+a -Function BeginningOfLine
+Set-PSReadLineKeyHandler -Chord Ctrl+d -Function DeleteCharOrExit
+Set-PSReadLineKeyHandler -Chord Ctrl+e -Function EndOfLine
+Set-PSReadLineKeyHandler -Chord Ctrl+k -Function KillLine
+Set-PSReadLineKeyHandler -Chord Ctrl+u -Function BackwardKillLine
+Set-PSReadLineKeyHandler -Chord Ctrl+w -Function BackwardKillWord
+Set-PSReadLineKeyHandler -Chord Ctrl+Insert -Function Copy
 Set-PSReadLineKeyHandler -Chord Tab -Function Complete
