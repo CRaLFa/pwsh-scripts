@@ -83,6 +83,7 @@ function Send-Key {
 
 	.PARAMETER Delay
 	送り始めるまでの秒数で、この間に送り先のウィンドウへフォーカスを移す。
+	既定値は 3 秒。
 
 	.EXAMPLE
 	Send-Key H,E,L,L,O,Enter
