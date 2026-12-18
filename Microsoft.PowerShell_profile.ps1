@@ -48,6 +48,8 @@ Set-Alias hosts Edit-Hosts
 Set-Alias env Edit-EnvironmentVariables
 Set-Alias find Find-File
 
+. (Join-Path $PSScriptRoot SendKey.ps1)
+
 Set-PSReadlineKeyHandler -Chord Alt+b -Function BackwardWord
 Set-PSReadlineKeyHandler -Chord Alt+d -Function KillWord
 Set-PSReadlineKeyHandler -Chord Alt+f -Function ForwardWord
