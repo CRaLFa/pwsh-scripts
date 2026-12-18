@@ -26,25 +26,14 @@ function Edit-EnvironmentVariables {
 		-Verb RunAs
 }
 
-function Find-File ($path, $name, [int] $maxdepth, [switch] $gui) {
-	$params = @{ Path = $path; Filter = $name }
-	if ($maxdepth -gt 0) {
-		$params.Depth = $maxdepth
-	} else {
-		$params.Recurse = $true
-	}
-	if ($gui) {
-		Get-ChildItem @params | Select-Object -Property FullName | Out-GridView
-	} else {
-		Get-ChildItem @params | ForEach-Object { $_.FullName }
-	}
-}
+. (Join-Path $PSScriptRoot FindFile.ps1)
+. (Join-Path $PSScriptRoot FindText.ps1)
+. (Join-Path $PSScriptRoot SendKey.ps1)
 
 Set-Alias hosts Edit-Hosts
 Set-Alias env Edit-EnvironmentVariables
 Set-Alias find Find-File
-
-. (Join-Path $PSScriptRoot SendKey.ps1)
+Set-Alias grep Find-Text
 
 Set-PSReadLineOption -EditMode Emacs
 Set-PSReadLineKeyHandler -Chord Ctrl+Insert -Function Copy
