@@ -102,7 +102,7 @@ public static class KeyHook
 }
 '@
 
-$sendKey = Join-Path $PSScriptRoot SendKey.ps1
+$sendKey = Join-Path $PSScriptRoot ..\SendKey.ps1
 
 # Keys は Send-Key に渡す引数、Expected は届くキーの並びで、$null ならエラーで止まってキーが届かないことを期待する。
 # Run を持つケースは Send-Key の代わりにそれを呼ぶ。
