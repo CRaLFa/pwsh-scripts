@@ -1,4 +1,4 @@
-function prompt {
+﻿function prompt {
 	$role = if (Get-IsAdministrator) { 'Admin' } else { 'User' }
 	'[{0}] {1} > ' -f $role, ((Get-Location).Path -split '::')[-1]
 }
@@ -35,6 +35,12 @@ Set-Alias env Edit-EnvironmentVariables
 Set-Alias find Find-File
 Set-Alias grep Find-Text
 
-Set-PSReadLineOption -EditMode Emacs
+# wsl.exe や git が出す UTF-8 を化けずに読み、外部コマンドに渡す文字列も UTF-8 にする。
+# [Text.Encoding]::UTF8 だと外部コマンドに渡す文字列の先頭に BOM が付くので、BOM 無しにする。
+$OutputEncoding = [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false
+
+Set-PSReadLineOption -EditMode Emacs -BellStyle None
 Set-PSReadLineKeyHandler -Chord Ctrl+Insert -Function Copy
 Set-PSReadLineKeyHandler -Chord Shift+Insert -Function Paste
+Set-PSReadLineKeyHandler -Chord UpArrow -Function HistorySearchBackward
+Set-PSReadLineKeyHandler -Chord DownArrow -Function HistorySearchForward
